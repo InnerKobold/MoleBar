@@ -1,7 +1,9 @@
+import AppKit
 import MoleBarCore
 import SwiftUI
 
 struct PopoverContentView: View {
+    @Environment(\.dismiss) private var dismiss
     @Bindable var appState: AppState
 
     var body: some View {
@@ -34,24 +36,24 @@ struct PopoverContentView: View {
             }
 
             SystemHealthCardView(metrics: appState.metrics) {
-                appState.launch(.status)
+                launchAndHideMenu(.status)
             }
 
             ToolGridView(
                 tools: MoleTool.primaryTools,
                 isDryRunActive: appState.isDryRunActiveByModifier,
                 onLaunch: { tool in
-                    appState.launch(tool)
+                    launchAndHideMenu(tool)
                 },
                 onDryRunLaunch: { tool in
-                    appState.launch(tool, forceDryRun: true)
+                    launchAndHideMenu(tool, forceDryRun: true)
                 }
             )
 
             RecentHistorySectionView(
                 sessions: appState.recentSessions,
                 onOpenHistory: {
-                    appState.launch(.history)
+                    launchAndHideMenu(.history)
                 }
             )
 
@@ -60,11 +62,21 @@ struct PopoverContentView: View {
             UtilitiesSectionView(
                 touchIDEnabled: appState.environment.touchIDEnabled,
                 onLaunch: { tool in
-                    appState.launch(tool)
+                    launchAndHideMenu(tool)
                 }
             )
         }
         .padding(14)
+    }
+
+    private func launchAndHideMenu(_ tool: MoleTool, forceDryRun: Bool? = nil) {
+        guard appState.launch(tool, forceDryRun: forceDryRun) else { return }
+        dismiss()
+        DispatchQueue.main.async {
+            if let keyWindow = NSApp.keyWindow, keyWindow.isVisible {
+                keyWindow.close()
+            }
+        }
     }
 
     private var headerBar: some View {

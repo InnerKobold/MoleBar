@@ -181,12 +181,13 @@ public final class AppState {
         }
     }
 
-    public func launch(_ tool: MoleTool, forceDryRun: Bool? = nil) {
+    @discardableResult
+    public func launch(_ tool: MoleTool, forceDryRun: Bool? = nil) -> Bool {
         lastErrorMessage = nil
 
         guard let binaryPath = environment.binaryPath ?? MoleService.resolveBinaryPath(customPath: customBinaryPath) else {
             lastErrorMessage = TerminalLauncherError.binaryNotFound.localizedDescription
-            return
+            return false
         }
 
         let effectiveDryRun = forceDryRun ?? (defaultDryRun != isOptionKeyPressed)
@@ -206,6 +207,7 @@ public final class AppState {
                 self.lastErrorMessage = error.localizedDescription
             }
         }
+        return true
     }
 
     public func setLaunchAtLogin(_ enabled: Bool) {

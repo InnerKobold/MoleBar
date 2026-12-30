@@ -101,19 +101,21 @@ public struct TerminalLauncher: Sendable {
         let config = NSWorkspace.OpenConfiguration()
         config.activates = true
 
+        let app: NSRunningApplication
         switch terminalApp {
         case .terminal, .iterm, .warp:
-            try await NSWorkspace.shared.open(
+            app = try await NSWorkspace.shared.open(
                 [scriptURL],
                 withApplicationAt: terminalApp.bundleURL,
                 configuration: config
             )
         case .ghostty, .kitty, .wezterm, .alacritty:
             config.arguments = ["-e", scriptURL.path]
-            try await NSWorkspace.shared.openApplication(
+            app = try await NSWorkspace.shared.openApplication(
                 at: terminalApp.bundleURL,
                 configuration: config
             )
         }
+        app.activate()
     }
 }
